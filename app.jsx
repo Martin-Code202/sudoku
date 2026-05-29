@@ -125,6 +125,37 @@ function App() {
 
   const [toast, setToast] = useState(null);
   const toastTimer = useRef(null);
+
+  // Player-resizable board. `boardSize` is a px width (null = responsive default).
+  const [boardSize, setBoardSize] = useState(() => settings.boardSize || null);
+  const boardColRef = useRef(null);
+  const onBoardResizeStart = useCallback((e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    const grid = gridRef.current;
+    const col = boardColRef.current;
+    if (!grid) return;
+    const startW = grid.getBoundingClientRect().width;
+    const startX = e.clientX;
+    const startY = e.clientY;
+    const minW = 260;
+    const maxW = Math.min(col ? col.clientWidth : 760, window.innerHeight * 0.92, 760);
+    let finalW = startW;
+    const move = (ev) => {
+      const delta = Math.max(ev.clientX - startX, ev.clientY - startY); // diagonal
+      finalW = Math.round(Math.max(minW, Math.min(maxW, startW + delta)));
+      setBoardSize(finalW);
+    };
+    const up = () => {
+      window.removeEventListener('pointermove', move);
+      window.removeEventListener('pointerup', up);
+      document.body.style.cursor = '';
+      setSettings((s) => ({ ...s, boardSize: finalW })); // persist on release only
+    };
+    document.body.style.cursor = 'nwse-resize';
+    window.addEventListener('pointermove', move);
+    window.addEventListener('pointerup', up);
+  }, []);
   function flashToast(msg) {
     setToast(msg);
     if (toastTimer.current) clearTimeout(toastTimer.current);
@@ -593,7 +624,7 @@ function App() {
 
   return (
     <div className="app-shell">
-      <div className="board-col">
+      <div className="board-col" ref={boardColRef} style={boardSize ? { '--board-size': boardSize + 'px' } : undefined}>
         <Header
           difficulty={`${MODE_LABEL[mode]} · ${DIFF_LABEL[difficulty]}`}
           mistakes={mistakes}
@@ -607,7 +638,7 @@ function App() {
           paused={paused}
           onOpenSettings={() => setShowSettings(true)}
         />
-        <div className={`board-frame ${paused ? 'is-paused' : ''}`} style={{ position: 'relative', width: 'min(70vh, 100%, 640px)' }}>
+        <div className={`board-frame ${paused ? 'is-paused' : ''}`} style={{ position: 'relative', width: 'var(--board-size)' }}>
           <div className="board-blur-wrap">
             <Grid
               cells={cells}
@@ -636,6 +667,17 @@ function App() {
               <span className="pause-hint">Click to resume</span>
             </button>
           ) : null}
+          <div
+            className="board-resize-handle"
+            onPointerDown={onBoardResizeStart}
+            role="slider"
+            aria-label="Resize board (drag)"
+            title="Drag to resize the board"
+          >
+            <svg viewBox="0 0 10 10" width="12" height="12" aria-hidden="true">
+              <path d="M9 1L1 9M9 4L4 9M9 7L7 9" stroke="currentColor" strokeWidth="1" fill="none" strokeLinecap="round"/>
+            </svg>
+          </div>
         </div>
         <NumberPad
           counts={numberCounts}

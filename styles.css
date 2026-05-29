@@ -14,7 +14,7 @@
   .app-shell { grid-template-columns: 1fr; gap: 24px; padding: 20px 16px 60px; }
 }
 
-.board-col { min-width: 0; display: flex; flex-direction: column; align-items: center; }
+.board-col { min-width: 0; display: flex; flex-direction: column; align-items: center; --board-size: min(70vh, 100%, 640px); }
 .side-col { display: flex; flex-direction: column; gap: 18px; min-width: 0; }
 
 /* ---------- Grid ---------- */
@@ -23,7 +23,8 @@
   grid-template-columns: repeat(9, 1fr);
   grid-template-rows: repeat(9, 1fr);
   aspect-ratio: 1 / 1;
-  width: min(70vh, 100%, 640px);
+  width: var(--board-size);
+  container-type: inline-size; /* cell contents size via cqw so they scale with the board */
   border: 3.5px solid var(--ink);
   background: var(--paper);
   box-shadow:
@@ -42,7 +43,7 @@
   align-items: center;
   justify-content: center;
   font-family: 'Lora', serif;
-  font-size: clamp(20px, 4vh, 36px);
+  font-size: clamp(13px, 5.6cqw, 40px);
   font-weight: 500;
   color: var(--given-ink);
   cursor: pointer;
@@ -96,7 +97,7 @@
 }
 .pm {
   font-family: 'Inter', sans-serif;
-  font-size: clamp(8px, 1.3vh, 12px);
+  font-size: clamp(7px, 1.9cqw, 16px);
   font-weight: 500;
   color: var(--pencil-ink);
   display: flex; align-items: center; justify-content: center;
@@ -130,7 +131,7 @@
   position: absolute;
   top: 2px; left: 4px;
   font-family: 'Inter', sans-serif;
-  font-size: 10px;
+  font-size: clamp(7px, 1.55cqw, 13px);
   font-weight: 700;
   color: var(--ink);
   line-height: 1;
@@ -148,7 +149,7 @@
 .sudoku-cell:has(.cage-sum) .cell-marks {
   inset: 26% 6% 6% 6%;
 }
-.sudoku-cell:has(.cage-sum) .pm { font-size: clamp(7px, 1.1vh, 11px); }
+.sudoku-cell:has(.cage-sum) .pm { font-size: clamp(6px, 1.7cqw, 14px); }
 
 /* ---------- Number pad ---------- */
 .numpad {
@@ -156,7 +157,8 @@
   grid-template-columns: repeat(9, 1fr);
   gap: 6px;
   margin-top: 18px;
-  width: min(70vh, 100%, 640px);
+  width: var(--board-size);
+  container-type: inline-size;
 }
 .numpad-btn {
   position: relative;
@@ -179,7 +181,7 @@
 .numpad-btn.is-pencil { color: var(--pencil-ink); background: var(--paper); border-style: dashed; }
 .numpad-btn.is-done { opacity: 0.4; }
 .numpad-btn:disabled { cursor: default; }
-.numpad-n { font-size: clamp(20px, 3.2vh, 28px); font-weight: 500; line-height: 1; }
+.numpad-n { font-size: clamp(16px, 4.4cqw, 30px); font-weight: 500; line-height: 1; }
 .numpad-count {
   position: absolute;
   top: 4px; right: 6px;
@@ -188,6 +190,23 @@
   color: var(--ink-faded);
   font-weight: 500;
 }
+
+/* ---------- Board resize handle ---------- */
+.board-resize-handle {
+  position: absolute;
+  right: 1px; bottom: 1px;
+  width: 22px; height: 22px;
+  display: flex; align-items: flex-end; justify-content: flex-end;
+  padding: 3px;
+  color: var(--ink-faded);
+  cursor: nwse-resize;
+  touch-action: none;
+  z-index: 6;
+  opacity: 0.45;
+  transition: opacity 120ms ease, color 120ms ease;
+}
+.board-resize-handle:hover { opacity: 1; color: var(--ink-soft); }
+.board-frame.is-paused .board-resize-handle { display: none; }
 
 /* ---------- Tools / side panel ---------- */
 .side-card {
