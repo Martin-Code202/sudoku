@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Sudoku</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Lora:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="styles.css" />
+<style>
+  :root {
+    --paper: #f4eedf;
+    --paper-deep: #ece4cf;
+    --paper-edge: #d9cfb3;
+    --ink: #1f1b16;
+    --ink-soft: #5b5347;
+    --ink-faded: #8a8170;
+    --accent: oklch(0.5 0.14 250);
+    --accent-soft: oklch(0.85 0.05 250);
+    --accent-tint: oklch(0.93 0.025 250);
+    --given-ink: #1f1b16;
+    --user-ink: oklch(0.45 0.15 250);
+    --pencil-ink: #6e6555;
+    --error: oklch(0.55 0.18 28);
+    --error-tint: oklch(0.92 0.04 28);
+    --success: oklch(0.55 0.14 145);
+    --c-1: oklch(0.9 0.07 80);   /* warm yellow */
+    --c-2: oklch(0.86 0.08 145); /* sage */
+    --c-3: oklch(0.85 0.07 250); /* sky */
+    --c-4: oklch(0.85 0.08 320); /* lilac */
+    --c-5: oklch(0.86 0.08 30);  /* peach */
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0;
+    background: var(--paper);
+    color: var(--ink);
+    font-family: 'Inter', system-ui, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    min-height: 100vh;
+  }
+  body {
+    background-image:
+      radial-gradient(1200px 700px at 20% -10%, oklch(0.96 0.02 80 / 0.6), transparent 60%),
+      radial-gradient(900px 500px at 110% 110%, oklch(0.85 0.04 40 / 0.4), transparent 60%);
+    background-attachment: fixed;
+  }
+  #root { min-height: 100vh; }
+  button { font-family: inherit; }
+  ::selection { background: var(--accent-soft); }
+
+  /* ---------------- Themes ---------------- */
+  /* Default 'paper' theme is defined on :root above. Each theme overrides variables. */
+
+  [data-theme="newsprint"] {
+    --paper: #f7f5ee;
+    --paper-deep: #ecebe1;
+    --paper-edge: #c8c5b6;
+    --ink: #14110d;
+    --ink-soft: #4a463d;
+    --ink-faded: #8a8678;
+    --accent: oklch(0.3 0.03 60);
+    --accent-soft: oklch(0.86 0.02 60);
+    --accent-tint: oklch(0.93 0.01 60);
+    --given-ink: #14110d;
+    --user-ink: oklch(0.3 0.04 250);
+    --pencil-ink: #6b6658;
+    --c-1: oklch(0.88 0.06 80);
+    --c-2: oklch(0.86 0.06 145);
+    --c-3: oklch(0.86 0.05 250);
+    --c-4: oklch(0.85 0.06 320);
+    --c-5: oklch(0.86 0.07 30);
+  }
+  [data-theme="newsprint"] body {
+    background-image:
+      repeating-linear-gradient(0deg, transparent 0 3px, oklch(0 0 0 / 0.012) 3px 4px),
+      radial-gradient(900px 600px at 30% 0%, oklch(0.98 0.005 60), transparent 60%);
+  }
+
+  [data-theme="midnight"] {
+    --paper: #1a1c22;
+    --paper-deep: #15171c;
+    --paper-edge: #2c2f37;
+    --ink: #ece8df;
+    --ink-soft: #a8a399;
+    --ink-faded: #6c6961;
+    --accent: oklch(0.7 0.16 250);
+    --accent-soft: oklch(0.4 0.1 250);
+    --accent-tint: oklch(0.3 0.07 250);
+    --given-ink: #ece8df;
+    --user-ink: oklch(0.78 0.14 250);
+    --pencil-ink: #8a857a;
+    --error: oklch(0.7 0.18 28);
+    --error-tint: oklch(0.35 0.1 28);
+    --success: oklch(0.75 0.16 145);
+    --c-1: oklch(0.55 0.12 80);
+    --c-2: oklch(0.55 0.13 145);
+    --c-3: oklch(0.5 0.13 250);
+    --c-4: oklch(0.5 0.14 320);
+    --c-5: oklch(0.55 0.14 30);
+  }
+  [data-theme="midnight"] body {
+    background-image:
+      radial-gradient(1200px 700px at 20% -10%, oklch(0.3 0.08 250 / 0.4), transparent 60%),
+      radial-gradient(900px 500px at 110% 110%, oklch(0.3 0.06 320 / 0.3), transparent 60%);
+  }
+  [data-theme="midnight"] .modal-backdrop { background: oklch(0.05 0.02 250 / 0.7); }
+  [data-theme="midnight"] .toggle::after { background: var(--ink); }
+
+  [data-theme="forest"] {
+    --paper: #ebe9d8;
+    --paper-deep: #e0deca;
+    --paper-edge: #b5b89a;
+    --ink: #1c2418;
+    --ink-soft: #4a5444;
+    --ink-faded: #7a8576;
+    --accent: oklch(0.45 0.13 145);
+    --accent-soft: oklch(0.85 0.06 145);
+    --accent-tint: oklch(0.92 0.03 145);
+    --given-ink: #1c2418;
+    --user-ink: oklch(0.4 0.13 145);
+    --pencil-ink: #65705e;
+    --c-1: oklch(0.88 0.07 80);
+    --c-2: oklch(0.83 0.09 145);
+    --c-3: oklch(0.85 0.06 200);
+    --c-4: oklch(0.84 0.07 320);
+    --c-5: oklch(0.85 0.08 40);
+  }
+  [data-theme="forest"] body {
+    background-image:
+      radial-gradient(1200px 700px at 20% -10%, oklch(0.85 0.05 145 / 0.5), transparent 60%),
+      radial-gradient(900px 500px at 110% 110%, oklch(0.8 0.07 100 / 0.4), transparent 60%);
+  }
+
+  [data-theme="slate"] {
+    --paper: #eef0f3;
+    --paper-deep: #e2e6ec;
+    --paper-edge: #bcc3cc;
+    --ink: #161a1f;
+    --ink-soft: #4a525c;
+    --ink-faded: #818b95;
+    --accent: oklch(0.45 0.12 230);
+    --accent-soft: oklch(0.85 0.05 230);
+    --accent-tint: oklch(0.92 0.025 230);
+    --given-ink: #161a1f;
+    --user-ink: oklch(0.4 0.14 230);
+    --pencil-ink: #64707a;
+    --c-1: oklch(0.86 0.07 80);
+    --c-2: oklch(0.86 0.07 145);
+    --c-3: oklch(0.85 0.07 230);
+    --c-4: oklch(0.85 0.08 320);
+    --c-5: oklch(0.86 0.08 30);
+  }
+  [data-theme="slate"] body {
+    background-image:
+      radial-gradient(1200px 700px at 20% -10%, oklch(0.93 0.02 230 / 0.6), transparent 60%),
+      radial-gradient(900px 500px at 110% 110%, oklch(0.9 0.03 250 / 0.4), transparent 60%);
+  }
+
+  [data-theme="sunset"] {
+    --paper: #f3e8d8;
+    --paper-deep: #ecdec8;
+    --paper-edge: #d6bf99;
+    --ink: #2a1d12;
+    --ink-soft: #6b4f37;
+    --ink-faded: #9c7e60;
+    --accent: oklch(0.55 0.15 30);
+    --accent-soft: oklch(0.86 0.07 40);
+    --accent-tint: oklch(0.93 0.04 40);
+    --given-ink: #2a1d12;
+    --user-ink: oklch(0.48 0.16 30);
+    --pencil-ink: #7d624a;
+    --c-1: oklch(0.88 0.09 80);
+    --c-2: oklch(0.85 0.08 145);
+    --c-3: oklch(0.85 0.07 250);
+    --c-4: oklch(0.85 0.08 320);
+    --c-5: oklch(0.85 0.1 40);
+  }
+  [data-theme="sunset"] body {
+    background-image:
+      radial-gradient(1200px 700px at 20% -10%, oklch(0.88 0.1 50 / 0.7), transparent 60%),
+      radial-gradient(900px 500px at 110% 110%, oklch(0.82 0.12 25 / 0.5), transparent 60%);
+  }
+
+  [data-theme="terminal"] {
+    --paper: #0d0f0c;
+    --paper-deep: #0a0c09;
+    --paper-edge: #1f2a1a;
+    --ink: #c9e6a6;
+    --ink-soft: #7ea05a;
+    --ink-faded: #4d6638;
+    --accent: oklch(0.85 0.16 145);
+    --accent-soft: oklch(0.4 0.13 145);
+    --accent-tint: oklch(0.25 0.08 145);
+    --given-ink: #c9e6a6;
+    --user-ink: oklch(0.88 0.18 145);
+    --pencil-ink: #5d7a3e;
+    --error: oklch(0.75 0.2 28);
+    --error-tint: oklch(0.3 0.12 28);
+    --success: oklch(0.85 0.18 145);
+    --c-1: oklch(0.5 0.12 80);
+    --c-2: oklch(0.45 0.14 145);
+    --c-3: oklch(0.45 0.13 230);
+    --c-4: oklch(0.45 0.14 320);
+    --c-5: oklch(0.5 0.15 30);
+  }
+  [data-theme="terminal"] body {
+    background-image:
+      repeating-linear-gradient(0deg, transparent 0 2px, oklch(0.85 0.16 145 / 0.025) 2px 3px),
+      radial-gradient(900px 500px at 50% 50%, oklch(0.2 0.06 145 / 0.5), transparent 60%);
+  }
+  [data-theme="terminal"] .modal-backdrop { background: oklch(0.05 0.04 145 / 0.7); }
+  [data-theme="terminal"] .toggle::after { background: var(--ink); }
+</style>
+</head>
+<body>
+<div id="root"></div>
+
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+
+<script src="sudoku-engine.js"></script>
+<script type="text/babel" src="ui.jsx"></script>
+<script type="text/babel" src="app.jsx"></script>
+
+<style id="__om-edit-overrides"></style>
+</body>
+</html>
